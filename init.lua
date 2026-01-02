@@ -474,14 +474,16 @@ require('lazy').setup({
         },
         gopls = {},
         zls = {},
-        nil_ls = {settings = {
-          nix = {
-            flake = {
-              autoEvalInputs = true,
+        nil_ls = {
+          settings = {
+            nix = {
+              flake = {
+                autoEvalInputs = true,
+              },
+              autoArchive = true,
             },
-            autoArchive = true,
           },
-        },},
+        },
         rust_analyzer = {},
         clangd = {},
       }
