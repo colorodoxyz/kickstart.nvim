@@ -591,10 +591,30 @@ require('lazy').setup({
       -- Log, describe, new, status
       vim.keymap.set('n', '<leader>jl', cmd.log, { desc = 'JJ log' })
       vim.keymap.set('n', '<leader>jd', cmd.describe, { desc = 'JJ describe' })
+      -- cmd.commit has no interactive mode, so run jj in the plugin's floating terminal
+      vim.keymap.set('n', '<leader>jci', function()
+        local terminal = require 'jj.ui.terminal'
+        terminal.run_floating({ 'jj', 'commit', '--interactive' }, nil, {
+          title = ' JJ Commit ',
+          modifiable = true,
+          keep_modifiable = true,
+          interactive = true,
+          on_exit = function(code)
+            if code ~= 0 then
+              vim.notify('jj commit failed or was cancelled', vim.log.levels.WARN)
+            elseif terminal.is_log_buffer_open() then
+              vim.schedule(cmd.log)
+            end
+          end,
+        })
+      end, { desc = 'JJ commit (interactive)' })
       vim.keymap.set('n', '<leader>jn', function()
         cmd.new { show_log = true }
       end, { desc = 'JJ new' })
       vim.keymap.set('n', '<leader>js', cmd.status, { desc = 'JJ status' })
+      vim.keymap.set('n', '<leader>jq', function()
+        cmd.squash { interactive = true }
+      end, { desc = 'JJ squash (interactive)' })
 
       -- Bookmarks, push and pull requests
       vim.keymap.set('n', '<leader>jbc', cmd.bookmark_create, { desc = 'JJ bookmark create' })
